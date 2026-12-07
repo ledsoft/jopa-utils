@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.ledsoft</groupId>
         <artifactId>jopa-utils</artifactId>
-        <version>0.2.0</version>
+        <version>0.3.0</version>
     </parent>
 
     <artifactId>jopa-data-utils</artifactId>
