@@ -103,16 +103,27 @@ public class ClassHierarchyPlugin implements PersistenceUnitLifecyclePlugin {
 
     private void insertStatements(String insertBody, EntityManager em) {
         final String targetContext = em.getProperties().getOrDefault(TARGET_CONTEXT_CONFIG, "").toString();
-        String queryString = "PREFIX rdfs: " + IdentifierTransformer.stringifyIri(RDFS.NAMESPACE) + "\n\n";
+        final StringBuilder sb = new StringBuilder("PREFIX rdfs: ");
+        sb.append(IdentifierTransformer.stringifyIri(RDFS.NAMESPACE)).append("\n\n");
         if (!targetContext.isBlank()) {
             LOG.trace("Inserting hierarchy statements into context {}.", IdentifierTransformer.stringifyIri(targetContext));
-            queryString += "INSERT DATA {\n GRAPH " + IdentifierTransformer.stringifyIri(targetContext) + " {" + insertBody + "\n}\n}";
+            sb.append("INSERT DATA {\n GRAPH ").append(IdentifierTransformer.stringifyIri(targetContext)).append(" {")
+              .append(insertBody).append("\n}\n}");
         } else {
             LOG.trace("Inserting hierarchy statements into the default context.");
-            queryString += "INSERT DATA {" + insertBody + "\n}";
+            sb.append("INSERT DATA {").append(insertBody).append("\n}");
         }
-        em.getTransaction().begin();
-        em.createNativeQuery(queryString).executeUpdate();
-        em.getTransaction().commit();
+        runInTransaction(em, () -> em.createNativeQuery(sb.toString()).executeUpdate());
+    }
+
+    private void runInTransaction(EntityManager em, Runnable runnable) {
+        final boolean requiresTransaction = !em.getTransaction().isActive();
+        if (requiresTransaction) {
+            em.getTransaction().begin();
+        }
+        runnable.run();
+        if (requiresTransaction) {
+            em.getTransaction().commit();
+        }
     }
 }

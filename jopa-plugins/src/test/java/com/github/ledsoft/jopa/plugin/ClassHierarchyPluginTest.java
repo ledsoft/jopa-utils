@@ -102,4 +102,28 @@ class ClassHierarchyPluginTest {
             }
         }
     }
+
+    @Test
+    void explicitPluginInvocationReusesActiveTransaction() {
+        try (final EntityManagerFactory emf = Persistence.createEntityManagerFactory("testPU", commonPersistenceProps())) {
+            try (final EntityManager em = emf.createEntityManager()) {
+                em.getTransaction().begin();
+                final ClassHierarchyPlugin sut = new ClassHierarchyPlugin();
+                sut.afterPersistenceUnitCreated(em);
+                em.getTransaction().commit();
+            }
+
+            try (final EntityManager em = emf.createEntityManager()) {
+                final TypedQuery<URI> query =
+                        em.createNativeQuery("SELECT ?parent WHERE { ?x rdfs:subClassOf ?parent }", URI.class);
+                List<URI> parents = query.setParameter("x", URI.create("http://example.com/jopa-plugin/subclass"))
+                                         .getResultList();
+                assertEquals(List.of(URI.create(OWL.THING)), parents);
+
+                parents = query.setParameter("x", URI.create(OWL.THING))
+                               .getResultList();
+                assertTrue(parents.isEmpty());
+            }
+        }
+    }
 }
