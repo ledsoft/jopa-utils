@@ -19,7 +19,6 @@
         <dependency>
             <groupId>cz.cvut.kbss.jopa</groupId>
             <artifactId>jopa-api</artifactId>
-            <version>${cz.cvut.kbss.jopa.version}</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

@@ -17,14 +17,13 @@
     </description>
 
     <properties>
-        <org.springframework.boot>3.5.3</org.springframework.boot>
+        <org.springframework.boot>4.2.0</org.springframework.boot>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>cz.cvut.kbss.jopa</groupId>
             <artifactId>jopa-impl</artifactId>
-            <version>${cz.cvut.kbss.jopa.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
